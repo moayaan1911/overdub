@@ -1,11 +1,21 @@
 """Stage five: put the English track onto the original video."""
 
+from __future__ import annotations
+
 import os
 import subprocess
 
+from dubbing.models import PipelineError
 
-def mux(media_path, audio_path, output_path):
+AUDIO_BITRATE = "192k"
+
+
+def mux(media_path: str, audio_path: str, output_path: str) -> str:
     """Replace the audio track and copy the video stream untouched.
+
+    The video stream is copied rather than re-encoded, which keeps the picture
+    and its timing exactly as the source had them and keeps the run cheap. Only
+    the audio is rebuilt, because that is the part the dub changed.
 
     Args:
         media_path: path to the original downloaded media.
@@ -14,9 +24,15 @@ def mux(media_path, audio_path, output_path):
 
     Returns:
         str: path to the dubbed video.
+
+    Raises:
+        PipelineError: if ffmpeg fails to write the output.
     """
-    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
-    cmd = [
+    directory = os.path.dirname(output_path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+
+    command = [
         "ffmpeg",
         "-y",
         "-v",
@@ -34,9 +50,11 @@ def mux(media_path, audio_path, output_path):
         "-c:a",
         "aac",
         "-b:a",
-        "192k",
+        AUDIO_BITRATE,
         output_path,
     ]
-    subprocess.run(cmd, check=True)
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise PipelineError("mux failed: " + result.stderr.strip()[-800:])
     print("[mux] wrote " + output_path)
     return output_path

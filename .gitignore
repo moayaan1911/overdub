@@ -17,6 +17,9 @@ cache/
 __pycache__/
 *.pyc
 
+# Walkthrough video project and its output
+walkthrough/
+
 # Credentials
 .env
 credentials*.json
