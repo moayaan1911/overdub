@@ -13,6 +13,10 @@ cache/
 # Environment
 .venv/
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Credentials
 .env
 credentials*.json
