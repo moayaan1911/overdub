@@ -1,0 +1,18 @@
+# Working brief, never ships and never enters git
+AGENTS.md
+
+# Source material and any local documents
+*.pdf
+
+# Rendered output
+output/
+
+# Intermediate artifacts
+cache/
+
+# Environment
+.venv/
+
+# Credentials
+.env
+credentials*.json
